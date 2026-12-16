@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ポモドーロタイマー</title>
+<style>
+  body{font-family:system-ui,sans-serif;background:#222;color:#eee;
+       display:flex;flex-direction:column;align-items:center;margin-top:8vh}
+  body.work{background:#7a2a2a} body.short{background:#1f6b4a} body.long{background:#1f4a7a}
+  #mode{font-size:1.5rem;margin-bottom:.5rem}
+  #time{font-size:6rem;font-variant-numeric:tabular-nums;margin:.2em 0}
+  .timerrow{display:flex;align-items:center;gap:.4em}
+  #stopAlarm{font-size:2rem;padding:.3em .5em;visibility:hidden;background:#ffd54a;animation:blink 1s infinite}
+  @keyframes blink{50%{opacity:.4}}
+  button{font-size:1.1rem;padding:.6em 1.2em;margin:.3em;border:0;border-radius:8px;cursor:pointer}
+  .settings{margin-top:2em;background:#0003;padding:1em;border-radius:8px}
+  .settings label{display:block;margin:.4em 0}
+  .settings input{width:4em}
+</style>
+</head>
+<body class="work">
+  <div id="mode">作業</div>
+  <div class="timerrow">
+    <div id="time">25:00</div>
+    <button id="stopAlarm" title="ブザーストップ">🔕</button>
+  </div>
+  <div>
+    <button id="start">開始</button>
+    <button id="reset">リセット</button>
+    <button id="skip">スキップ</button>
+  </div>
+  <div id="count">完了: 0 ポモドーロ</div>
+
+  <div class="settings">
+    <label>作業(分) <input type="number" id="workMin" value="25" min="1"></label>
+    <label>短い休憩(分) <input type="number" id="shortMin" value="5" min="1"></label>
+    <label>長い休憩(分) <input type="number" id="longMin" value="15" min="1"></label>
+  </div>
+
+<script>
+const $ = id => document.getElementById(id);
+const modes = {
+  work:  {label:"作業",       key:"workMin"},
+  short: {label:"短い休憩",   key:"shortMin"},
+  long:  {label:"長い休憩",   key:"longMin"}
+};
+let mode = "work", done = 0, running = false, endAt = 0, remain = 0, timer = null;
+
+const durationSec = m => Number($(modes[m].key).value) * 60;
+
+function render(){
+  const s = Math.max(0, Math.ceil(remain));
+  const t = String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
+  $("time").textContent = t;
+  $("mode").textContent = modes[mode].label;
+  $("count").textContent = `完了: ${done} ポモドーロ`;
+  document.title = `${t} ${modes[mode].label}`;
+  document.body.className = mode;
+  $("start").textContent = running ? "一時停止" : "開始";
+}
+
+let actx = null, alarmTimer = null, alarmLimit = null;
+
+function beepOnce(){
+  if(!actx) actx = new (window.AudioContext||window.webkitAudioContext)();
+  if(actx.state === "suspended") actx.resume();
+  [0,0.3,0.6].forEach(d=>{
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.connect(g); g.connect(actx.destination);
+    o.frequency.value = 880; g.gain.value = 0.2;
+    o.start(actx.currentTime+d); o.stop(actx.currentTime+d+0.2);
+  });
+}
+
+function startAlarm(){
+  stopAlarm();
+  $("stopAlarm").style.visibility = "visible";
+  beepOnce();
+  alarmTimer = setInterval(beepOnce, 1500);
+  alarmLimit = setTimeout(stopAlarm, 60000);
+}
+
+function stopAlarm(){
+  clearInterval(alarmTimer); clearTimeout(alarmLimit);
+  alarmTimer = alarmLimit = null;
+  $("stopAlarm").style.visibility = "hidden";
+}
+
+function setMode(m){
+  mode = m; remain = durationSec(m); render();
+}
+
+function next(){
+  if(mode === "work"){
+    done++;
+    setMode(done % 4 === 0 ? "long" : "short");
+  } else setMode("work");
+}
+
+function tick(){
+  remain = (endAt - Date.now())/1000;
+  if(remain <= 0){
+    startAlarm();
+    if(Notification.permission === "granted")
+      new Notification("ポモドーロタイマー", {body: modes[mode].label + "が終わりました"});
+    next();
+    endAt = Date.now() + remain*0 + durationSec(mode)*1000;
+  }
+  render();
+}
+
+function start(){
+  if(Notification.permission === "default") Notification.requestPermission();
+  running = true;
+  endAt = Date.now() + remain*1000;
+  timer = setInterval(tick, 250);
+  render();
+}
+function pause(){ running = false; clearInterval(timer); render(); }
+
+$("start").onclick = () => running ? pause() : start();
+$("stopAlarm").onclick = stopAlarm;
+$("reset").onclick = () => { stopAlarm(); pause(); done = 0; setMode("work"); };
+$("skip").onclick  = () => { const was = running; pause(); next(); if(was) start(); };
+["workMin","shortMin","longMin"].forEach(id =>
+  $(id).onchange = () => { if(!running) setMode(mode); });
+
+setMode("work");
+</script>
+</body>
+</html>
