@@ -24,7 +24,7 @@
 </style>
 </head>
 <body class="work">
-  <div id="mode">作業</div>
+  <div id="mode">作業中</div>
   <div class="timerrow">
     <div id="time">25:00</div>
     <button id="stopAlarm" title="ブザーストップ">🔕</button>
@@ -45,9 +45,9 @@
 <script>
 const $ = id => document.getElementById(id);
 const modes = {
-  work:  {label:"作業",       key:"workMin"},
-  short: {label:"短い休憩",   key:"shortMin"},
-  long:  {label:"長い休憩",   key:"longMin"}
+  work:  {label:"作業中", name:"作業",     key:"workMin"},
+  short: {label:"短い休憩", name:"短い休憩", key:"shortMin"},
+  long:  {label:"長い休憩", name:"長い休憩", key:"longMin"}
 };
 let mode = "work", done = 0, running = false, endAt = 0, remain = 0, timer = null;
 
@@ -107,7 +107,7 @@ function tick(){
   if(remain <= 0){
     startAlarm();
     if(Notification.permission === "granted")
-      new Notification("ポモドーロタイマー", {body: modes[mode].label + "が終わりました"});
+      new Notification("ポモドーロタイマー", {body: modes[mode].name + "が終わりました"});
     next();
     endAt = Date.now() + remain*0 + durationSec(mode)*1000;
   }
