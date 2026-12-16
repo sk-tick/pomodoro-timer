@@ -4,6 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ポモドーロタイマー</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#B98A5E">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <style>
   body{font-family:system-ui,sans-serif;background:#222;color:#eee;
        display:flex;flex-direction:column;align-items:center;margin-top:8vh}
@@ -127,6 +131,8 @@ $("skip").onclick  = () => { const was = running; pause(); next(); if(was) start
   $(id).onchange = () => { if(!running) setMode(mode); });
 
 setMode("work");
+
+if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
 </script>
 </body>
 </html>
