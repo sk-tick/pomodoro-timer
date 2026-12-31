@@ -9,13 +9,18 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
+  *{box-sizing:border-box}
   body{font-family:system-ui,sans-serif;background:#222;color:#eee;
-       display:flex;flex-direction:column;align-items:center;margin-top:8vh}
+       display:flex;flex-direction:column;align-items:center;
+       margin:8vh 0 0;padding:0 16px}
   body.work{background:#7a2a2a} body.short{background:#1f6b4a} body.long{background:#1f4a7a}
   #mode{font-size:1.5rem;margin-bottom:.5rem}
-  #time{font-size:6rem;font-variant-numeric:tabular-nums;margin:.2em 0}
-  .timerrow{display:flex;align-items:center;gap:.4em}
-  #stopAlarm{font-size:2rem;padding:.3em .5em;visibility:hidden;background:#ffd54a;animation:blink 1s infinite}
+  #time{font-size:clamp(4rem,26vw,6rem);font-variant-numeric:tabular-nums;
+        line-height:1;margin:.2em 0;text-align:center;white-space:nowrap}
+  .timerrow{position:relative;display:flex;align-items:center;
+            justify-content:center;width:100%}
+  #stopAlarm{position:absolute;right:0;font-size:2rem;padding:.3em .5em;
+             margin:0;visibility:hidden;background:#ffd54a;animation:blink 1s infinite}
   @keyframes blink{50%{opacity:.4}}
   button{font-size:1.1rem;padding:.6em 1.2em;margin:.3em;border:0;border-radius:8px;cursor:pointer}
   .settings{margin-top:2em;background:#0003;padding:1em;border-radius:8px}
